@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wordlanes — a word game where letters drift and Lex steals them</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header id="hud">
+    <div class="brand">WORD<span>LANES</span></div>
+    <div class="hud-stat">DAY <b id="hud-day">1</b><span class="dim">/7</span></div>
+    <div class="hud-timer" title="Time left in this day">
+      <div id="timer-fill"></div><span id="hud-time">1:15</span>
+    </div>
+    <div class="hud-stat">SCORE <b id="hud-score">0</b></div>
+    <div class="hud-stat">COINS <b id="hud-coins">0</b> <span class="coin">●</span></div>
+    <div class="hud-stat lex">LEX <b id="hud-lex">0</b></div>
+    <button id="btn-sound" type="button" title="Sound on/off">🔊</button>
+    <button id="btn-help" type="button" title="How to play">?</button>
+  </header>
+
+  <main>
+    <section id="play-area">
+      <div id="board" aria-label="Five lanes of drifting letter tiles"></div>
+      <div id="tray-row">
+        <div id="tray-label">YOUR WORD</div>
+        <div id="tray" aria-label="Word tray"></div>
+        <div id="actions">
+          <button id="btn-submit" type="button" class="btn-primary">SUBMIT ✓</button>
+          <button id="btn-undo" type="button">UNDO ↩</button>
+          <button id="btn-hint" type="button">HINT 💡</button>
+        </div>
+      </div>
+      <div id="feedback" aria-live="polite">Welcome to Wordlanes!</div>
+      <div id="chain-badge" class="hidden">🔗 CHAIN ×<span id="chain-n">0</span> — your next word shares a letter: +<span id="chain-bonus">0</span> pts</div>
+    </section>
+
+    <aside id="side">
+      <div id="lex-panel" class="panel">
+        <h2>🤖 LEX <span class="tag">RIVAL</span></h2>
+        <p id="lex-status">Lex is watching the lanes…</p>
+        <div id="lex-letters" aria-label="Letters Lex has stolen"></div>
+        <p class="fine">Lex aims openly — a red <b>LEX ▶</b> marker shows its next tile 2.5 s early. Grab that tile first and Lex is denied!</p>
+      </div>
+      <div id="shop-panel" class="panel">
+        <h2>🛒 SHOP <span class="tag">COINS</span></h2>
+        <div id="shop-items"></div>
+      </div>
+      <div id="log-panel" class="panel">
+        <h2>📜 EVENT LOG</h2>
+        <ul id="log-list"></ul>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Title screen -->
+  <div id="overlay-title" class="overlay">
+    <div class="card title-card">
+      <div class="title-tiles" aria-hidden="true">
+        <span class="tt t1">W</span><span class="tt t2">O</span><span class="tt t3">R</span><span class="tt t4">D</span><span class="tt t5">L</span><span class="tt t6">A</span><span class="tt t7">N</span><span class="tt t8">E</span><span class="tt t9">S</span>
+      </div>
+      <h1>WORDLANES</h1>
+      <p class="tagline">Letters drift down five lanes. Grab them, spell words, and outsmart <b>Lex</b> — the rival who shows you exactly which tile it wants next.</p>
+      <p class="twist">⚡ THE TWIST: Lex telegraphs every steal. Take its tile first and it scores nothing. Chain words that share a letter for bonus points. Top lane letters pay double.</p>
+      <div class="title-buttons">
+        <button id="btn-start" type="button" class="btn-primary big">▶ START DAY 1</button>
+        <button id="btn-howto" type="button" class="big">HOW TO PLAY</button>
+      </div>
+      <p class="fine">7 days • 75 seconds a day • No install, no network — just letters, lanes and Lex.</p>
+      <p class="fine" id="best-line"></p>
+    </div>
+  </div>
+
+  <!-- How to play -->
+  <div id="overlay-howto" class="overlay hidden">
+    <div class="card howto-card">
+      <h1>HOW TO PLAY</h1>
+      <div class="howto-cols">
+        <div>
+          <h2>🎯 Goal</h2>
+          <p>Outscore <b>Lex</b> over 7 days and take the <b>Word Champion</b> ribbon. Each day lasts 75 seconds.</p>
+          <h2>🖱️ Controls</h2>
+          <ul>
+            <li><b>Click a tile</b> (or type its letter) to put it in your word tray.</li>
+            <li><b>SUBMIT ✓</b> or <b>Enter</b> — spell a real word of 3+ letters.</li>
+            <li><b>UNDO ↩</b> or <b>Backspace</b> — take the last letter back.</li>
+            <li><b>HINT 💡</b> or <b>H</b> — highlight a word hiding on the board.</li>
+          </ul>
+        </div>
+        <div>
+          <h2>⚡ The Twist — Lex</h2>
+          <p>Lex aims at one tile at a time and shows you a red <b>LEX ▶</b> marker 2.5 seconds early. Grab that tile first and Lex is <b>denied</b> (+5 pts, +2 coins). Every 4 letters Lex steals, it banks a word worth 16 points.</p>
+          <h2>💰 Scoring &amp; Shop</h2>
+          <ul>
+            <li>Word score = <b>length²</b> — a top-lane letter counts double in the length — plus +1 per 2nd-lane letter.</li>
+            <li><b>Chain:</b> a word sharing a letter with your last word pays +5 per link.</li>
+            <li>Words earn <b>coins</b> — spend them in the shop on a Wild ★, Freeze ❄ or Shuffle ⟳.</li>
+            <li>Tiles that drift off the right edge are gone. The top lane is fast money; the bottom lane is safe and slow.</li>
+          </ul>
+        </div>
+      </div>
+      <button id="btn-close-howto" type="button" class="btn-primary big">GOT IT — PLAY</button>
+    </div>
+  </div>
+
+  <!-- End of day summary -->
+  <div id="overlay-summary" class="overlay hidden">
+    <div class="card summary-card">
+      <h1 id="summary-title">DAY 1 DONE</h1>
+      <p class="tagline" id="summary-sub">Here is how the day went.</p>
+      <table id="summary-table"></table>
+      <div class="title-buttons">
+        <button id="btn-next-day" type="button" class="btn-primary big">▶ NEXT DAY</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Champion screen -->
+  <div id="overlay-champion" class="overlay hidden">
+    <div class="card champion-card">
+      <h1 id="champion-title">🏆 WORD CHAMPION</h1>
+      <p class="tagline" id="champion-sub"></p>
+      <table id="champion-table"></table>
+      <div class="title-buttons">
+        <button id="btn-again" type="button" class="btn-primary big">↻ PLAY AGAIN</button>
+      </div>
+    </div>
+  </div>
+</div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
